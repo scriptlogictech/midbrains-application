@@ -577,7 +577,9 @@ const Projects = () => {
                           <button
                             style={styles.secondaryButton}
                             onClick={() =>
-                              navigate(`/projects/${project._id}`)
+                              navigate(
+                                `/dashboard/${selectedCompany}/projects/${project._id}`
+                              )
                             }
                           >
                             View Details →
@@ -848,8 +850,8 @@ const Projects = () => {
                   {saving
                     ? "Saving..."
                     : editingProject
-                    ? "Update Project"
-                    : "Create Project"}
+                      ? "Update Project"
+                      : "Create Project"}
                 </button>
               </div>
             </form>

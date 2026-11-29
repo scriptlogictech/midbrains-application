@@ -29,6 +29,8 @@ import Reports from "../pages/reports/Reports";
 
 import Users from "../pages/users/Users";
 
+import ProjectDetails from "../pages/projects/ProjectDetails";
+
 
 
 import MyAccount from "../pages/account/MyAccount";
@@ -413,6 +415,19 @@ const AppRoutes = () => {
                         </RoleRoute>
                     }
                 />
+
+
+
+                <Route
+  path="/dashboard/:companyId/projects/:id"
+  element={
+    <RoleRoute allowedRoles={["super_admin", "employee"]}>
+      <DashboardLayout>
+        <ProjectDetails />
+      </DashboardLayout>
+    </RoleRoute>
+  }
+/>
 
 
                 {/* =================================================
