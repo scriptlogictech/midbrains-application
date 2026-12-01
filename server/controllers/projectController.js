@@ -25,9 +25,7 @@ const getCompanyId = (req) => {
   // Employee gets their assigned company
   const company = req.user.company;
 
-  if (!company) {
-    return null;
-  }
+  if (!company) return null;
 
   return company._id || company;
 };
@@ -62,6 +60,18 @@ const parseArray = (value) => {
 // ==========================================
 const uploadToCloudinary = (file) => {
   return new Promise((resolve, reject) => {
+    if (!file || !file.buffer) {
+      return reject(
+        new Error("Invalid image file or file buffer missing")
+      );
+    }
+
+    if (!file.mimetype?.startsWith("image/")) {
+      return reject(
+        new Error(`Invalid image type: ${file.mimetype}`)
+      );
+    }
+
     const stream = cloudinary.uploader.upload_stream(
       {
         folder: "projects",
@@ -69,6 +79,7 @@ const uploadToCloudinary = (file) => {
       },
       (error, result) => {
         if (error) {
+          console.error("Cloudinary Upload Error:", error);
           return reject(error);
         }
 
@@ -78,21 +89,63 @@ const uploadToCloudinary = (file) => {
           );
         }
 
+        console.log("Cloudinary Upload Successful:", {
+          public_id: result.public_id,
+          secure_url: result.secure_url,
+        });
+
         resolve(result.secure_url);
       }
     );
+
+    stream.on("error", (error) => {
+      console.error("Cloudinary Stream Error:", error);
+      reject(error);
+    });
 
     stream.end(file.buffer);
   });
 };
 
-// Upload multiple screenshots
+// ==========================================
+// UPLOAD MULTIPLE PROJECT SCREENSHOTS
+// ==========================================
 const uploadProjectScreenshots = async (files = []) => {
-  if (!files || !files.length) {
+  if (!Array.isArray(files) || files.length === 0) {
+    console.warn("No project screenshots received by backend");
     return [];
   }
 
-  return Promise.all(files.map(uploadToCloudinary));
+  console.log("Uploading project screenshots:", files.length);
+
+  const uploadedUrls = await Promise.all(
+    files.map((file) => uploadToCloudinary(file))
+  );
+
+  console.log("Uploaded screenshot URLs:", uploadedUrls);
+
+  return uploadedUrls;
+};
+
+// ==========================================
+// DEBUG UPLOADED FILES
+// ==========================================
+const logUploadedFiles = (req) => {
+  console.log("========== PROJECT IMAGE DEBUG ==========");
+  console.log("Content-Type:", req.headers["content-type"]);
+  console.log("Files received:", req.files?.length || 0);
+
+  console.log(
+    "File details:",
+    (req.files || []).map((file) => ({
+      name: file.originalname,
+      size: file.size,
+      type: file.mimetype,
+      hasBuffer: !!file.buffer,
+    }))
+  );
+
+  console.log("==========================================");
 };
 
 // ==========================================
@@ -106,6 +159,8 @@ exports.createProject = async (req, res) => {
         message: "Authenticated user not found",
       });
     }
+
+    logUploadedFiles(req);
 
     const {
       projectName,
@@ -135,12 +190,19 @@ exports.createProject = async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "Project name, category and description are required",
+        message:
+          "Project name, category and description are required",
       });
     }
 
+    // Upload screenshots to Cloudinary
     const uploadedScreenshots =
-      await uploadProjectScreenshots(req.files);
+      await uploadProjectScreenshots(req.files || []);
+
+    console.log(
+      "Screenshots going into MongoDB:",
+      uploadedScreenshots
+    );
 
     const project = await Project.create({
       company,
@@ -155,6 +217,11 @@ exports.createProject = async (req, res) => {
         isPublished !== "false" && isPublished !== false,
       createdBy: req.user._id,
     });
+
+    console.log(
+      "Project created. Saved screenshots:",
+      project.projectScreenshots
+    );
 
     return res.status(201).json({
       success: true,
@@ -177,14 +244,6 @@ exports.createProject = async (req, res) => {
 // ==========================================
 exports.getProjects = async (req, res) => {
   try {
-    console.log("========== GET PROJECTS DEBUG ==========");
-    console.log("User exists:", !!req.user);
-    console.log("User ID:", req.user?._id);
-    console.log("User Role:", req.user?.role);
-    console.log("User Company:", req.user?.company);
-    console.log("Query Parameters:", req.query);
-    console.log("========================================");
-
     if (!req.user) {
       return res.status(401).json({
         success: false,
@@ -193,8 +252,6 @@ exports.getProjects = async (req, res) => {
     }
 
     const company = getCompanyId(req);
-
-    console.log("Selected Company ID:", company);
 
     if (!company || !isValidId(company)) {
       return res.status(400).json({
@@ -212,13 +269,11 @@ exports.getProjects = async (req, res) => {
       filter.isPublished = true;
     }
 
-    console.log("Project Query Filter:", filter);
-
     const projects = await Project.find(filter)
       .populate("createdBy", "name email")
       .sort({ createdAt: -1 });
 
-    console.log("Projects Found:", projects.length);
+    console.log("Projects found:", projects.length);
 
     return res.status(200).json({
       success: true,
@@ -305,6 +360,8 @@ exports.getProjectById = async (req, res) => {
 // ==========================================
 exports.updateProject = async (req, res) => {
   try {
+    logUploadedFiles(req);
+
     const { id } = req.params;
 
     if (!isValidId(id)) {
@@ -332,9 +389,7 @@ exports.updateProject = async (req, res) => {
 
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
-        if (
-          typeof req.body[field] !== "string"
-        ) {
+        if (typeof req.body[field] !== "string") {
           return res.status(400).json({
             success: false,
             message: `${field} must be a string`,
@@ -378,16 +433,22 @@ exports.updateProject = async (req, res) => {
         req.body.isPublished !== false;
     }
 
-    // Preserve existing screenshots and append new uploads
+    // Upload newly selected screenshots
     const newScreenshots =
-      await uploadProjectScreenshots(req.files);
+      await uploadProjectScreenshots(req.files || []);
 
+    // Preserve existing screenshots and append new ones
     project.projectScreenshots = [
       ...(project.projectScreenshots || []),
       ...newScreenshots,
     ];
 
     await project.save();
+
+    console.log(
+      "Project updated. Saved screenshots:",
+      project.projectScreenshots
+    );
 
     return res.status(200).json({
       success: true,
