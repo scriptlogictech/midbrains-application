@@ -1171,3 +1171,207 @@
     width: 100%;
   }
 }
+
+
+
+
+/* =========================================
+   RESPONSIVE ADD / UPDATE PROJECT MODAL
+========================================= */
+
+.projects-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 16px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* Modal container */
+.projects-modal {
+  width: 100%;
+  max-width: 850px;
+
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+  box-sizing: border-box;
+  margin: auto;
+}
+
+/* Modal form */
+.projects-modal form {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Modal header */
+.projects-modal-header {
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Scrollable form content */
+.projects-modal-body {
+  flex: 1;
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 24px;
+
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Keep footer buttons visible */
+.projects-modal-footer {
+  flex-shrink: 0;
+
+  position: relative;
+  z-index: 5;
+
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+
+  padding: 16px 24px;
+
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Prevent form grid overflow */
+.projects-form-grid {
+  width: 100%;
+  min-width: 0;
+}
+
+.projects-form-group {
+  min-width: 0;
+}
+
+.projects-form-group input,
+.projects-form-group textarea,
+.projects-form-group select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Technology input responsive */
+.technology-input-wrapper {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.technology-input-wrapper input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 768px) {
+  .projects-modal-backdrop {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .projects-modal {
+    max-width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .projects-modal-body {
+    padding: 20px;
+  }
+
+  .projects-modal-footer {
+    padding: 14px 20px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 480px) {
+  .projects-modal-backdrop {
+    padding: 8px;
+    align-items: center;
+  }
+
+  .projects-modal {
+    width: 100%;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 12px;
+  }
+
+  .projects-modal-header {
+    padding: 16px;
+  }
+
+  .projects-modal-header h2 {
+    font-size: 20px;
+  }
+
+  .projects-modal-header p {
+    font-size: 13px;
+  }
+
+  .projects-modal-body {
+    padding: 16px;
+  }
+
+  .projects-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .projects-form-full {
+    grid-column: 1 / -1;
+  }
+
+  .technology-input-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .technology-input-wrapper button {
+    width: 100%;
+  }
+
+  .projects-modal-footer {
+    padding: 12px 16px;
+
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .projects-modal-footer button {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+  }
+}
