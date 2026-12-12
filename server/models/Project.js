@@ -27,6 +27,14 @@ const projectSchema = new mongoose.Schema(
       trim: true
     },
 
+    // Tools and Technologies
+    projectTechnologies: [
+      {
+        type: String,
+        trim: true
+      }
+    ],
+
     projectOutcomes: [
       {
         type: String,

@@ -39,20 +39,30 @@ const isValidId = (id) => {
 
 // ==========================================
 // PARSE ARRAY
+// Supports JSON array and individual values
 // ==========================================
 const parseArray = (value) => {
   if (!value) return [];
 
   if (Array.isArray(value)) {
-    return value;
+    return value
+      .map((item) => String(item).trim())
+      .filter(Boolean);
   }
 
   try {
     const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed : [];
+
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((item) => String(item).trim())
+        .filter(Boolean);
+    }
   } catch {
-    return [value];
+    // Treat individual value as a single-item array
   }
+
+  return [String(value).trim()].filter(Boolean);
 };
 
 // ==========================================
@@ -166,6 +176,7 @@ exports.createProject = async (req, res) => {
       projectName,
       projectCategory,
       projectDescription,
+      projectTechnologies,
       projectOutcomes,
       projectUrl,
       isPublished,
@@ -204,17 +215,25 @@ exports.createProject = async (req, res) => {
       uploadedScreenshots
     );
 
+    // Create project
     const project = await Project.create({
       company,
       projectName: projectName.trim(),
       projectCategory: projectCategory.trim(),
       projectDescription: projectDescription.trim(),
+
+      // NEW: Tools and Technologies
+      projectTechnologies: parseArray(projectTechnologies),
+
       projectOutcomes: parseArray(projectOutcomes),
       projectScreenshots: uploadedScreenshots,
+
       projectUrl:
         typeof projectUrl === "string" ? projectUrl.trim() : "",
+
       isPublished:
         isPublished !== "false" && isPublished !== false,
+
       createdBy: req.user._id,
     });
 
@@ -421,12 +440,21 @@ exports.updateProject = async (req, res) => {
       });
     }
 
+    // Update project technologies
+    if (req.body.projectTechnologies !== undefined) {
+      project.projectTechnologies = parseArray(
+        req.body.projectTechnologies
+      );
+    }
+
+    // Update project outcomes
     if (req.body.projectOutcomes !== undefined) {
       project.projectOutcomes = parseArray(
         req.body.projectOutcomes
       );
     }
 
+    // Update published status
     if (req.body.isPublished !== undefined) {
       project.isPublished =
         req.body.isPublished !== "false" &&
