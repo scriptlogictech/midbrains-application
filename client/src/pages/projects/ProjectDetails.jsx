@@ -85,8 +85,6 @@ const ProjectDetails = () => {
 
   const screenshots = project.projectScreenshots || [];
   const outcomes = project.projectOutcomes || [];
-
-  // NEW: Get project technologies
   const technologies = project.projectTechnologies || [];
 
   return (
@@ -116,6 +114,7 @@ const ProjectDetails = () => {
       {/* PROJECT HERO */}
       <section className="project-details-hero">
         <div className="project-details-hero-copy">
+
           <span className="project-details-category">
             {project.projectCategory || "Project"}
           </span>
@@ -126,10 +125,6 @@ const ProjectDetails = () => {
 
           <h1>{project.projectName}</h1>
 
-          <p>
-            {project.projectDescription ||
-              "No description available."}
-          </p>
         </div>
 
         <div
@@ -151,10 +146,50 @@ const ProjectDetails = () => {
         </div>
       </section>
 
+      {/* TOOLS & TECHNOLOGIES - MOVED TO TOP */}
+      <section className="project-details-panel project-technologies-panel">
+
+        <div className="project-panel-heading">
+          <div>
+            <span className="projects-eyebrow">
+              TECHNOLOGY STACK
+            </span>
+
+            <h2>Tools & Technologies</h2>
+
+            <p>
+              Technologies and tools used to develop this project.
+            </p>
+          </div>
+
+          <span className="project-panel-icon">
+            ⚙
+          </span>
+        </div>
+
+        {technologies.length > 0 ? (
+          <div className="project-technologies-list">
+            {technologies.map((technology, index) => (
+              <span
+                className="project-technology-badge"
+                key={`${technology}-${index}`}
+              >
+                {technology}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="project-muted-copy">
+            No tools or technologies have been added yet.
+          </p>
+        )}
+
+      </section>
+
       {/* PROJECT CONTENT */}
       <div className="project-details-content-grid">
 
-        {/* PROJECT DESCRIPTION */}
+        {/* PROJECT DESCRIPTION - DISPLAYED ONLY ONCE */}
         <section className="project-details-panel">
           <div className="project-panel-heading">
             <div>
@@ -212,46 +247,6 @@ const ProjectDetails = () => {
         </section>
 
       </div>
-
-      {/* NEW: TOOLS & TECHNOLOGIES */}
-      <section className="project-details-panel project-technologies-panel">
-
-        <div className="project-panel-heading">
-          <div>
-            <span className="projects-eyebrow">
-              TECHNOLOGY STACK
-            </span>
-
-            <h2>Tools & Technologies</h2>
-
-            <p>
-              Technologies and tools used to develop this project.
-            </p>
-          </div>
-
-          <span className="project-panel-icon">
-            ⚙
-          </span>
-        </div>
-
-        {technologies.length > 0 ? (
-          <div className="project-technologies-list">
-            {technologies.map((technology, index) => (
-              <span
-                className="project-technology-badge"
-                key={`${technology}-${index}`}
-              >
-                {technology}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className="project-muted-copy">
-            No tools or technologies have been added yet.
-          </p>
-        )}
-
-      </section>
 
       {/* PROJECT SCREENSHOTS */}
       <section className="project-details-panel project-gallery-panel">
