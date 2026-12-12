@@ -1104,3 +1104,70 @@
 .project-panel-heading p {
   margin-top: 6px;
 }
+
+
+
+
+/* TOOLS & TECHNOLOGIES INPUT */
+
+.technology-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.technology-input-wrapper input {
+  flex: 1;
+  min-width: 0;
+}
+
+.technology-input-wrapper button {
+  flex-shrink: 0;
+}
+
+.project-technologies-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.project-technology-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.project-technology-badge button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #3730a3;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+
+.project-technology-badge button:hover {
+  color: #dc2626;
+}
+
+@media (max-width: 480px) {
+  .technology-input-wrapper {
+    flex-wrap: wrap;
+  }
+
+  .technology-input-wrapper button {
+    width: 100%;
+  }
+}
